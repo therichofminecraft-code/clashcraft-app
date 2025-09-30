@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClashCraft BD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(-45deg, #232526, #2a2d2f, #212529, #343a40); background-size: 400% 400%; animation: gradient 15s ease infinite; color: #f8f9fa; }
+        @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .card { background-color: rgba(52, 58, 64, 0.85); border: 1px solid #495057; backdrop-filter: blur(5px); }
+        .nav-link { cursor: pointer; }
+        .form-control { background-color: #495057; color: #f8f9fa; border-color: #6c757d; }
+        .form-control:focus { background-color: #495057; color: #f8f9fa; border-color: #0d6efd; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <!-- Main Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="mainNav" style="display: none;">
+        <div class="container">
+            <a class="navbar-brand" href="#">ClashCraft BD</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" onclick="showPage('dashboard')">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showPage('tournaments')">Tournaments</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showPage('profile')">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" id="logoutBtn">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <!-- Auth Page -->
+        <div id="authPage"><div class="row justify-content-center"><div class="col-md-6">
+            <div id="loginFormCard" class="card"><div class="card-body">
+                <h3 class="card-title text-center mb-4">Login</h3>
+                <form id="loginForm">
+                    <div class="mb-3"><label for="loginEmail" class="form-label">Email address</label><input type="email" class="form-control" id="loginEmail" required></div>
+                    <div class="mb-3"><label for="loginPassword" class="form-label">Password</label><input type="password" class="form-control" id="loginPassword" required></div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                    <p class="text-center mt-3"><a href="#" onclick="showForgotPassword()">Forgot Password?</a></p>
+                    <p class="text-center mt-2">Don't have an account? <a href="#" onclick="showRegisterForm()">Register here</a></p>
+                </form>
+            </div></div>
+            <div id="registerFormCard" class="card" style="display:none;"><div class="card-body">
+                <h3 class="card-title text-center mb-4">Register</h3>
+                <form id="registerForm">
+                    <div class="mb-3"><label for="registerIgn" class="form-label">Minecraft IGN</label><input type="text" class="form-control" id="registerIgn" required></div>
+                    <div class="mb-3"><label for="registerEmail" class="form-label">Email address</label><input type="email" class="form-control" id="registerEmail" required></div>
+                    <div class="mb-3"><label for="registerPassword" class="form-label">Password</label><input type="password" class="form-control" id="registerPassword" required></div>
+                    <button type="submit" class="btn btn-success w-100">Register</button>
+                    <p class="text-center mt-3">Already have an account? <a href="#" onclick="showLoginForm()">Login here</a></p>
+                </form>
+            </div></div>
+            <div id="forgotPasswordCard" class="card" style="display:none;"><div class="card-body">
+                <h3 class="card-title text-center mb-4">Reset Password</h3>
+                <form id="forgotPasswordForm">
+                    <div class="mb-3"><label for="forgotEmail" class="form-label">Enter your Email</label><input type="email" class="form-control" id="forgotEmail" required></div>
+                    <button type="submit" class="btn btn-warning w-100">Send Reset Link</button>
+                    <p class="text-center mt-3"><a href="#" onclick="showLoginForm()">Back to Login</a></p>
+                </form>
+            </div></div>
+        </div></div></div>
+        <!-- Other Pages -->
+        <div id="dashboardPage" class="page" style="display:none;">
+            <h1 id="welcomeMessage"></h1>
+            
+            <div id="noticeBoard" class="alert alert-warning" style="display:none; white-space: pre-wrap;">
+                <h4 class="alert-heading">Notice</h4>
+                <p id="noticeContent" class="mb-0"></p>
+            </div>
+
+            <!-- START: Modified Social Links Buttons -->
+            <div class="mt-4" id="socialLinksContainer">
+                <a id="youtubeLinkBtn" href="#" target="_blank" class="btn btn-danger me-2" style="display: none;">
+                    Join our YouTube
+                </a>
+                <a id="discordLinkBtn" href="#" target="_blank" class="btn btn-info me-2" style="display: none; background-color: #5865F2; border-color: #5865F2;">
+                    Join our Discord
+                </a>
+                <!-- START: Added Facebook Button -->
+                <a id="facebookLinkBtn" href="#" target="_blank" class="btn btn-primary" style="display: none; background-color: #1877F2; border-color: #1877F2;">
+                    Follow on Facebook
+                </a>
+                <!-- END: Added Facebook Button -->
+            </div>
+            <!-- END: Modified Social Links Buttons -->
+
+            <h3 class="mt-4">Your Summary</h3>
+            <div class="row">
+                <div class="col-md-4"><div class="card text-center p-3"><h2>Wins</h2><p class="fs-4" id="statsWins">0</p></div></div>
+                <div class="col-md-4"><div class="card text-center p-3"><h2>Losses</h2><p class="fs-4" id="statsLosses">0</p></div></div>
+                <div class="col-md-4"><div class="card text-center p-3"><h2>K/D Ratio</h2><p class="fs-4" id="statsKd">0.00</p></div></div>
+            </div>
+            <h3 class="mt-5">Upcoming Tournaments</h3>
+            <div id="upcomingTournamentsList" class="list-group"></div>
+        </div>
+        <div id="tournamentsPage" class="page" style="display:none;"><h2>All Tournaments</h2><div id="allTournamentsList"></div></div>
+        <div id="profilePage" class="page" style="display:none;"><h2>My Profile</h2><div class="card"><div class="card-body"><p><strong>Email:</strong> <span id="profileEmail"></span></p><p><strong>Minecraft IGN:</strong> <span id="profileIgn"></span></p><hr><h4>PvP Statistics</h4><p><strong>Total Wins:</strong> <span id="profileWins">0</span></p><p><strong>Total Losses:</strong> <span id="profileLosses">0</span></p><hr><h4>Participated Tournaments</h4><ul id="participatedTournamentsList" class="list-group"></ul></div></div></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, getDocs, updateDoc, arrayUnion, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBCwHa0p2ti02agzQfO3Z9R3uxt-WfhKq8",
+          authDomain: "minecraft-pvp-tournament.firebaseapp.com",
+          projectId: "minecraft-pvp-tournament",
+          storageBucket: "minecraft-pvp-tournament.firebasestorage.app",
+          messagingSenderId: "705207090957",
+          appId: "1:705207090957:web:55916c2c29d575f4a17a44"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const pages = document.querySelectorAll('.page');
+        const authPage = document.getElementById('authPage');
+        const mainNav = document.getElementById('mainNav');
+        window.showPage = (pageId) => { pages.forEach(page => page.style.display = 'none'); const targetPage = document.getElementById(pageId + 'Page'); if (targetPage) targetPage.style.display = 'block'; if (pageId === 'dashboard') loadDashboardData(); if (pageId === 'tournaments') loadAllTournaments(); if (pageId === 'profile') loadProfileData(); };
+        const showLoginForm = () => { document.getElementById('loginFormCard').style.display = 'block'; document.getElementById('registerFormCard').style.display = 'none'; document.getElementById('forgotPasswordCard').style.display = 'none'; };
+        const showRegisterForm = () => { document.getElementById('loginFormCard').style.display = 'none'; document.getElementById('registerFormCard').style.display = 'block'; document.getElementById('forgotPasswordCard').style.display = 'none'; };
+        const showForgotPassword = () => { document.getElementById('loginFormCard').style.display = 'none'; document.getElementById('registerFormCard').style.display = 'none'; document.getElementById('forgotPasswordCard').style.display = 'block'; };
+        onAuthStateChanged(auth, user => { if (user) { authPage.style.display = 'none'; mainNav.style.display = 'flex'; showPage('dashboard'); } else { authPage.style.display = 'block'; mainNav.style.display = 'none'; pages.forEach(page => page.style.display = 'none'); showLoginForm(); } });
+        registerForm.addEventListener('submit', async (e) => { e.preventDefault(); const ign = document.getElementById('registerIgn').value; const email = document.getElementById('registerEmail').value; const password = document.getElementById('registerPassword').value; try { const userCredential = await createUserWithEmailAndPassword(auth, email, password); const user = userCredential.user; await setDoc(doc(db, "users", user.uid), { ign: ign, email: email, wins: 0, losses: 0, participatedTournaments: [] }); alert("Registration successful!"); } catch (error) { alert("Error registering: " + error.message); } });
+        loginForm.addEventListener('submit', (e) => { e.preventDefault(); const email = document.getElementById('loginEmail').value; const password = document.getElementById('loginPassword').value; signInWithEmailAndPassword(auth, email, password).catch((error) => alert("Error logging in: " + error.message)); });
+        forgotPasswordForm.addEventListener('submit', (e) => { e.preventDefault(); sendPasswordResetEmail(auth, document.getElementById('forgotEmail').value).then(() => { alert("Password reset email sent!"); showLoginForm(); }).catch((error) => alert("Error: " + error.message)); });
+        logoutBtn.addEventListener('click', () => signOut(auth));
+        
+        // START: Modified Function
+        async function loadDashboardData() {
+            const user = auth.currentUser;
+            if (!user) return;
+            try {
+                // Load Notice from Firestore
+                const noticeBoard = document.getElementById('noticeBoard');
+                const noticeContentEl = document.getElementById('noticeContent');
+                const noticeDoc = await getDoc(doc(db, "config", "notice"));
+
+                if (noticeDoc.exists() && noticeDoc.data().content && noticeDoc.data().content.trim() !== '') {
+                    noticeContentEl.innerText = noticeDoc.data().content;
+                    noticeBoard.style.display = 'block';
+                } else {
+                    noticeBoard.style.display = 'none';
+                }
+
+                // Load Social Links from Firestore
+                const linksDoc = await getDoc(doc(db, "config", "links"));
+                const youtubeBtn = document.getElementById('youtubeLinkBtn');
+                const discordBtn = document.getElementById('discordLinkBtn');
+                const facebookBtn = document.getElementById('facebookLinkBtn'); // Get Facebook button
+
+                if (linksDoc.exists()) {
+                    const linksData = linksDoc.data();
+                    
+                    // YouTube check
+                    if (linksData.youtube && linksData.youtube.trim() !== '') {
+                        youtubeBtn.href = linksData.youtube;
+                        youtubeBtn.style.display = 'inline-block';
+                    } else {
+                         youtubeBtn.style.display = 'none';
+                    }
+                    
+                    // Discord check
+                    if (linksData.discord && linksData.discord.trim() !== '') {
+                        discordBtn.href = linksData.discord;
+                        discordBtn.style.display = 'inline-block';
+                    } else {
+                        discordBtn.style.display = 'none';
+                    }
+
+                    // Facebook check
+                    if (linksData.facebook && linksData.facebook.trim() !== '') {
+                        facebookBtn.href = linksData.facebook;
+                        facebookBtn.style.display = 'inline-block';
+                    } else {
+                        facebookBtn.style.display = 'none';
+                    }
+                } else {
+                    // Hide all if document doesn't exist
+                    youtubeBtn.style.display = 'none';
+                    discordBtn.style.display = 'none';
+                    facebookBtn.style.display = 'none';
+                }
+
+
+                // Load User Data
+                const userDocSnap = await getDoc(doc(db, "users", user.uid));
+                if (userDocSnap.exists()) {
+                    const userData = userDocSnap.data();
+                    document.getElementById('welcomeMessage').innerText = `Welcome, ${userData.ign}!`;
+                    document.getElementById('statsWins').innerText = userData.wins;
+                    document.getElementById('statsLosses').innerText = userData.losses;
+                    const kd = userData.losses > 0 ? (userData.wins / userData.losses).toFixed(2) : userData.wins.toFixed(2);
+                    document.getElementById('statsKd').innerText = kd;
+                }
+                await loadUpcomingTournamentsForDashboard();
+            } catch (error) {
+                console.error("Error loading dashboard data:", error);
+            }
+        }
+        // END: Modified Function
+
+        async function loadUpcomingTournamentsForDashboard() { const tournamentSnapshot = await getDocs(collection(db, "tournaments")); const listElement = document.getElementById('upcomingTournamentsList'); listElement.innerHTML = ''; tournamentSnapshot.forEach(doc => { const t = doc.data(); if (new Date(`${t.date}T${t.time}`) > new Date()) { listElement.innerHTML += `<a href="#" class="list-group-item list-group-item-action"><div class="d-flex w-100 justify-content-between"><h5 class="mb-1">${t.name} <span class="badge bg-info">${t.type || 'Normal'}</span></h5><small>${new Date(t.date).toDateString()}</small></div><p class="mb-1">Prize: ${t.prize}</p></a>`; } }); if (listElement.innerHTML === '') listElement.innerHTML = '<p class="text-muted">No upcoming tournaments.</p>'; }
+        
+        async function loadAllTournaments() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const tournamentSnapshot = await getDocs(collection(db, "tournaments"));
+            const listElement = document.getElementById('allTournamentsList');
+            listElement.innerHTML = '';
+
+            if (tournamentSnapshot.empty) {
+                listElement.innerHTML = '<p class="text-muted">No tournaments have been created yet.</p>';
+                return;
+            }
+
+            tournamentSnapshot.docs.forEach(doc => {
+                const tournamentId = doc.id;
+                const tournament = doc.data();
+
+                const status = tournament.status || 'Upcoming';
+
+                const statusColors = {
+                    Upcoming: 'info',
+                    Ongoing: 'warning',
+                    Completed: 'success'
+                };
+                const statusColor = statusColors[status] || 'secondary';
+
+                const isRegistered = tournament.participants && tournament.participants.includes(user.uid);
+                let regButtonHtml = '';
+                
+                if ((status === 'Upcoming' || status === 'Ongoing') && !isRegistered) {
+                    regButtonHtml = `<button class="btn btn-primary" onclick="handleRegistration('${tournamentId}', '${tournament.type}')">Register</button>`;
+                } else if (isRegistered) {
+                    regButtonHtml = `<button class="btn btn-success" disabled>Registered</button>`;
+                }
+
+                const typeColors = { Free: 'success', Medium: 'warning', Pro: 'danger' };
+                const typeColor = typeColors[tournament.type] || 'secondary';
+                
+                listElement.innerHTML += `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">${tournament.name} 
+                                <span class="badge bg-${typeColor}">${tournament.type}</span> 
+                                <span class="badge bg-${statusColor}">${status}</span>
+                            </h5>
+                            <p class="card-text">Date: ${tournament.date} at ${tournament.time}</p>
+                            <p class="card-text">Prize Pool: ${tournament.prize}</p>
+                            ${regButtonHtml}
+                        </div>
+                    </div>`;
+            });
+        }
+
+        window.handleRegistration = (tournamentId, tournamentType) => { const user = auth.currentUser; if (!user) return alert("You must be logged in."); if (tournamentType === 'Free') { registerForFreeTournament(tournamentId); } else { const redeemCode = prompt("This is a paid tournament. Please enter your redeem code:"); if (redeemCode && redeemCode.trim() !== '') { registerWithRedeemCode(tournamentId, redeemCode.trim()); } else if(redeemCode !== null) { alert("Redeem code cannot be empty."); } } };
+        async function registerForFreeTournament(tournamentId) { const user = auth.currentUser; const tournamentRef = doc(db, "tournaments", tournamentId); try { await updateDoc(tournamentRef, { participants: arrayUnion(user.uid) }); alert("Successfully registered for the tournament!"); loadAllTournaments(); } catch (error) { console.error("Error registering for free tournament:", error); alert("Could not register. A permission error may have occurred."); } }
+        async function registerWithRedeemCode(tournamentId, code) { const user = auth.currentUser; const codeRef = doc(db, "tournaments", tournamentId, "redeemCodes", code); const tournamentRef = doc(db, "tournaments", tournamentId); try { const codeDoc = await getDoc(codeRef); if (!codeDoc.exists() || codeDoc.data().isUsed) { alert("Invalid or already used redeem code."); return; } const batch = writeBatch(db); batch.update(codeRef, { isUsed: true, usedBy: user.uid, usedAt: new Date() }); batch.update(tournamentRef, { participants: arrayUnion(user.uid) }); await batch.commit(); alert("Successfully registered for the tournament using your code!"); loadAllTournaments(); } catch (error) { console.error("Registration failed: ", error); alert("Failed to register. A permission error occurred. Please check your connection or contact support."); } }
+        async function loadProfileData() { const user = auth.currentUser; if (!user) return; const userDocSnap = await getDoc(doc(db, "users", user.uid)); if (userDocSnap.exists()) { const userData = userDocSnap.data(); document.getElementById('profileEmail').innerText = userData.email; document.getElementById('profileIgn').innerText = userData.ign; document.getElementById('profileWins').innerText = userData.wins; document.getElementById('profileLosses').innerText = userData.losses; } }
+        window.showLoginForm = showLoginForm;
+        window.showRegisterForm = showRegisterForm;
+        window.showForgotPassword = showForgotPassword;
+    </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ClashCraft BD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(-45deg, #2c3e50, #34495e, #232526, #212529);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card { background-color: rgba(52, 58, 64, 0.85); border-color: #495057; backdrop-filter: blur(5px); }
+        .table { border-color: #495057; }
+        .form-control, .form-select { background-color: #495057; color: #f8f9fa; border-color: #6c757d; }
+        .form-control:focus, .form-select:focus { background-color: #495057; color: #f8f9fa; border-color: #86b7fe; box-shadow: 0 0 0 .25rem rgba(13,110,253,.25); }
+        .modal-content { background-color: #343a40; }
+        .btn-close { filter: invert(1); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="adminNav" style="display: none;">
+        <div class="container">
+            <a class="navbar-brand" href="#">ClashCraft BD - Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminPage('adminDashboard')">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminPage('manageTournaments')">Tournaments</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminPage('manageUsers')">Users</a></li>
+                    <li class="nav-item"><a class="nav-link" id="adminLogoutBtn" href="#">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <!-- Login Page -->
+        <div id="adminLoginPage"><div class="row justify-content-center"><div class="col-md-5"><div class="card"><div class="card-body p-4">
+            <h3 class="text-center mb-4">Admin Login</h3>
+            <form id="adminLoginForm">
+                <div class="mb-3"><label class="form-label">Email</label><input type="email" id="adminLoginEmail" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Password</label><input type="password" id="adminLoginPassword" class="form-control" required></div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+        </div></div></div></div></div>
+
+        <!-- Dashboard Page -->
+        <div id="adminDashboardPage" class="admin-page" style="display:none;">
+            <h2>Admin Dashboard</h2>
+            <div class="row mt-4">
+                <div class="col-md-6"><div class="card text-center p-3"><h4>Total Users</h4><p class="fs-2 mb-0" id="totalUsersStat">0</p></div></div>
+                <div class="col-md-6"><div class="card text-center p-3"><h4>Active Tournaments</h4><p class="fs-2 mb-0" id="activeTournamentsStat">0</p></div></div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Notice Board</h5>
+                    <form id="noticeForm">
+                        <div class="mb-3">
+                            <label for="noticeContent" class="form-label">Notice Content (Leave empty to clear)</label>
+                            <textarea class="form-control" id="noticeContent" rows="4" placeholder="Enter notice here..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Publish Notice</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- START: Social Links Management Section -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Social Links</h5>
+                    <form id="linksForm">
+                        <div class="mb-3">
+                            <label for="youtubeLink" class="form-label">YouTube Channel URL</label>
+                            <input type="url" class="form-control" id="youtubeLink" placeholder="https://youtube.com/channel/...">
+                        </div>
+                        <div class="mb-3">
+                            <label for="discordLink" class="form-label">Discord Server URL</label>
+                            <input type="url" class="form-control" id="discordLink" placeholder="https://discord.gg/...">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Links</button>
+                    </form>
+                </div>
+            </div>
+            <!-- END: Social Links Management Section -->
+
+        </div>
+
+        <!-- Tournaments Page -->
+        <div id="manageTournamentsPage" class="admin-page" style="display:none;">
+            <h2>Manage Tournaments</h2>
+            <div class="card mb-4"><div class="card-body">
+                <h5 class="card-title" id="tournamentFormTitle">Create New Tournament</h5>
+                <form id="tournamentForm">
+                    <input type="hidden" id="tEditId">
+                    <div class="mb-3"><label for="tName" class="form-label">Tournament Name</label><input type="text" id="tName" class="form-control" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label for="tDate" class="form-label">Date</label><input type="date" id="tDate" class="form-control" required></div>
+                        <div class="col-md-6 mb-3"><label for="tTime" class="form-label">Time</label><input type="time" id="tTime" class="form-control" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><label for="tPlayerLimit" class="form-label">Player Limit</label><input type="number" id="tPlayerLimit" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label for="tGameMode" class="form-label">Game Mode</label><select id="tGameMode" class="form-select" required><option value="1v1 Duel">1v1 Duel</option><option value="2v2 Duels">2v2 Duels</option><option value="FFA">FFA</option><option value="BedWars">BedWars</option><option value="SkyWars">SkyWars</option><option value="UHC">UHC</option><option value="Other">Other</option></select></div>
+                        <div class="col-md-4 mb-3"><label for="tType" class="form-label">Tournament Type</label><select id="tType" class="form-select" required><option value="Free">Free</option><option value="Medium">Medium</option><option value="Pro">Pro</option></select></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><label for="tPrize" class="form-label">Prize Pool</label><input type="text" id="tPrize" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label for="tRegFee" class="form-label">Registration Fee</label><input type="text" id="tRegFee" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label for="tGameVersion" class="form-label">Game Version</label><input type="text" id="tGameVersion" class="form-control" required></div>
+                    </div>
+                    <div class="mb-3"><label for="tServerIP" class="form-label">Server IP</label><input type="text" id="tServerIP" class="form-control" required></div>
+                    <div class="mb-3"><label for="tRules" class="form-label">Rules & Description</label><textarea id="tRules" class="form-control" rows="4"></textarea></div>
+                    <div class="mb-3"><label for="tStatus" class="form-label">Status</label><select id="tStatus" class="form-select" required><option value="Upcoming">Upcoming</option><option value="Ongoing">Ongoing</option><option value="Completed">Completed</option></select></div>
+                    <button type="submit" id="submitTournamentBtn" class="btn btn-success">Create Tournament</button>
+                    <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display: none;" onclick="resetTournamentForm()">Cancel Edit</button>
+                </form>
+            </div></div>
+            <h5>Existing Tournaments</h5>
+            <div class="table-responsive"><table class="table table-bordered table-hover align-middle"><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Players</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody id="tournamentsTableBody"><tr><td colspan="6" class="text-center">No tournaments found.</td></tr></tbody></table></div>
+        </div>
+        
+        <!-- Users Page -->
+        <div id="manageUsersPage" class="admin-page" style="display:none;">
+            <h2>Manage Users</h2>
+            <div class="table-responsive"><table class="table table-bordered table-hover align-middle"><thead><tr><th>IGN</th><th>Email</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="4" class="text-center">No users found.</td></tr></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="detailsModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="modalTournamentName">Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="modalBodyContent"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+    <div class="modal fade" id="codesModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="codesModalTitle">Manage Redeem Codes</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="input-group mb-3"><input type="number" id="numCodesToGen" class="form-control" placeholder="Number of codes to generate"><button class="btn btn-success" id="generateCodesBtn">Generate</button></div><hr><h6>Generated Codes</h6><div id="codesList" class="list-group" style="max-height: 300px; overflow-y: auto;"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, orderBy, query, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBCwHa0p2ti02agzQfO3Z9R3uxt-WfhKq8",
+          authDomain: "minecraft-pvp-tournament.firebaseapp.com",
+          projectId: "minecraft-pvp-tournament",
+          storageBucket: "minecraft-pvp-tournament.appspot.com",
+          messagingSenderId: "705207090957",
+          appId: "1:705207090957:web:55916c2c29d575f4a17a44"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let detailsModal, codesModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+            codesModal = new bootstrap.Modal(document.getElementById('codesModal'));
+
+            document.getElementById('noticeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const noticeContent = document.getElementById('noticeContent').value;
+                try {
+                    await setDoc(doc(db, "config", "notice"), {
+                        content: noticeContent,
+                        lastUpdated: new Date()
+                    });
+                    alert("Notice has been updated successfully!");
+                } catch (error) {
+                    console.error("Error updating notice:", error);
+                    alert("Failed to update notice.");
+                }
+            });
+
+            // START: Added Event Listener for Links Form
+            document.getElementById('linksForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const youtubeLink = document.getElementById('youtubeLink').value;
+                const discordLink = document.getElementById('discordLink').value;
+                try {
+                    await setDoc(doc(db, "config", "links"), {
+                        youtube: youtubeLink,
+                        discord: discordLink,
+                        lastUpdated: new Date()
+                    });
+                    alert("Social links have been updated successfully!");
+                } catch (error) {
+                    console.error("Error updating links:", error);
+                    alert("Failed to update links.");
+                }
+            });
+            // END: Added Event Listener
+        });
+
+        onAuthStateChanged(auth, async (user) => { if (user) { try { const userDoc = await getDoc(doc(db, "users", user.uid)); if (userDoc.exists() && userDoc.data().isAdmin === true) { document.getElementById('adminLoginPage').style.display = 'none'; document.getElementById('adminNav').style.display = 'flex'; showAdminPage('adminDashboard'); } else { alert('Permission Denied.'); signOut(auth); } } catch (error) { console.error("Auth check error:", error); signOut(auth); } } else { document.getElementById('adminLoginPage').style.display = 'block'; document.getElementById('adminNav').style.display = 'none'; document.querySelectorAll('.admin-page').forEach(p => p.style.display = 'none'); } });
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => { e.preventDefault(); signInWithEmailAndPassword(auth, adminLoginEmail.value, adminLoginPassword.value).catch(err => alert(`Login failed: ${err.message}`)); });
+        document.getElementById('adminLogoutBtn').addEventListener('click', () => signOut(auth));
+        window.showAdminPage = (pageId) => { document.querySelectorAll('.admin-page').forEach(p => p.style.display = 'none'); const page = document.getElementById(`${pageId}Page`); if (page) page.style.display = 'block'; if (pageId === 'adminDashboard') loadAdminDashboard(); if (pageId === 'manageTournaments') loadTournamentsForAdmin(); if (pageId === 'manageUsers') loadUsersForAdmin(); };
+        
+        // START: Modified Function
+        async function loadAdminDashboard() {
+            try {
+                const usersSnap = await getDocs(collection(db, "users"));
+                const tournamentsSnap = await getDocs(collection(db, "tournaments"));
+                document.getElementById('totalUsersStat').innerText = usersSnap.size;
+                document.getElementById('activeTournamentsStat').innerText = tournamentsSnap.size;
+
+                // Load current notice into the textarea
+                const noticeDoc = await getDoc(doc(db, "config", "notice"));
+                if (noticeDoc.exists()) {
+                    document.getElementById('noticeContent').value = noticeDoc.data().content || '';
+                }
+
+                // Load current social links into input fields
+                const linksDoc = await getDoc(doc(db, "config", "links"));
+                if (linksDoc.exists()) {
+                    const linksData = linksDoc.data();
+                    document.getElementById('youtubeLink').value = linksData.youtube || '';
+                    document.getElementById('discordLink').value = linksData.discord || '';
+                }
+
+            } catch (error) { console.error("Error loading dashboard stats:", error); }
+        }
+        // END: Modified Function
+
+        const tournamentForm = document.getElementById('tournamentForm');
+        tournamentForm.addEventListener('submit', async (e) => { e.preventDefault(); const playerLimit = parseInt(document.getElementById('tPlayerLimit').value, 10); if (isNaN(playerLimit) || playerLimit <= 0) { return alert("Please enter a valid Player Limit."); } const tournamentData = { name: document.getElementById('tName').value, date: document.getElementById('tDate').value, time: document.getElementById('tTime').value, playerLimit, gameMode: document.getElementById('tGameMode').value, prize: document.getElementById('tPrize').value, registrationFee: document.getElementById('tRegFee').value, gameVersion: document.getElementById('tGameVersion').value, serverIP: document.getElementById('tServerIP').value, rules: document.getElementById('tRules').value, status: document.getElementById('tStatus').value, type: document.getElementById('tType').value, }; const editId = document.getElementById('tEditId').value; try { const docRef = editId ? doc(db, "tournaments", editId) : doc(collection(db, "tournaments")); if (editId) { await updateDoc(docRef, tournamentData); alert('Tournament updated!'); } else { await setDoc(docRef, { ...tournamentData, participants: [] }); alert('Tournament created!'); } resetTournamentForm(); loadTournamentsForAdmin(); } catch (error) { alert(`Failed to save tournament: ${error.message}`); } });
+        async function loadTournamentsForAdmin() { const tBody = document.getElementById('tournamentsTableBody'); tBody.innerHTML = `<tr><td colspan="6" class="text-center">Loading...</td></tr>`; try { const q = query(collection(db, "tournaments"), orderBy("date", "desc")); const snapshot = await getDocs(q); if (snapshot.empty) { tBody.innerHTML = `<tr><td colspan="6" class="text-center">No tournaments created yet.</td></tr>`; return; } let html = ''; snapshot.forEach(d => { const t = d.data(); const typeColors = { Free: 'success', Medium: 'warning', Pro: 'danger' }; const statusColors = { Upcoming: 'info', Ongoing: 'warning', Completed: 'success' }; let actionsHtml = `<button class="btn btn-sm btn-outline-info me-1" onclick="viewDetails('${d.id}')">View</button> <button class="btn btn-sm btn-outline-primary me-1" onclick="editTournament('${d.id}')">Edit</button>`; if (t.type !== 'Free') { actionsHtml += `<button class="btn btn-sm btn-outline-warning me-1" onclick="manageCodes('${d.id}', '${t.name}')">Codes</button>`; } actionsHtml += `<button class="btn btn-sm btn-outline-danger" onclick="deleteTournament('${d.id}')">Delete</button>`; html += `<tr><td>${t.name}</td><td><span class="badge bg-${typeColors[t.type]}">${t.type}</span></td><td>${t.date}</td><td>${t.participants?.length || 0}/${t.playerLimit}</td><td><span class="badge bg-${statusColors[t.status]}">${t.status}</span></td><td class="text-end">${actionsHtml}</td></tr>`; }); tBody.innerHTML = html; } catch (error) { console.error("Error loading tournaments:", error); tBody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Failed to load tournaments.</td></tr>`; } }
+        window.viewDetails = async (id) => { try { const docSnap = await getDoc(doc(db, "tournaments", id)); if (docSnap.exists()) { const t = docSnap.data(); document.getElementById('modalTournamentName').innerText = t.name; document.getElementById('modalBodyContent').innerHTML = `<p><strong>Date & Time:</strong> ${t.date} at ${t.time}</p><p><strong>Type:</strong> ${t.type}</p><p><strong>Status:</strong> ${t.status}</p><hr><p><strong>Game Mode:</strong> ${t.gameMode}</p><p><strong>Player Limit:</strong> ${t.participants?.length || 0}/${t.playerLimit}</p><hr><p><strong>Prize Pool:</strong> ${t.prize}</p><p><strong>Server IP:</strong> ${t.serverIP}</p><hr><h6>Rules</h6><p style="white-space: pre-wrap;">${t.rules || 'N/A'}</p>`; detailsModal.show(); } } catch (error) { console.error("Error fetching details:", error); } };
+        window.editTournament = async (id) => { const docSnap = await getDoc(doc(db, "tournaments", id)); if (!docSnap.exists()) return; const t = docSnap.data(); document.getElementById('tEditId').value = id; Object.keys(t).forEach(key => { const elId = `t${key.charAt(0).toUpperCase() + key.slice(1)}`; const el = document.getElementById(elId); if (el) el.value = t[key]; }); document.getElementById('tournamentFormTitle').innerText = 'Edit Tournament'; document.getElementById('submitTournamentBtn').innerText = 'Update Tournament'; document.getElementById('submitTournamentBtn').classList.replace('btn-success', 'btn-primary'); document.getElementById('cancelEditBtn').style.display = 'inline-block'; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        window.resetTournamentForm = () => { tournamentForm.reset(); document.getElementById('tEditId').value = ''; document.getElementById('tournamentFormTitle').innerText = 'Create New Tournament'; document.getElementById('submitTournamentBtn').innerText = 'Create Tournament'; document.getElementById('submitTournamentBtn').classList.replace('btn-primary', 'btn-success'); document.getElementById('cancelEditBtn').style.display = 'none'; }
+        window.deleteTournament = async (id) => { if (confirm('Are you sure you want to delete this tournament?')) { try { await deleteDoc(doc(db, "tournaments", id)); alert('Tournament deleted.'); loadTournamentsForAdmin(); } catch(error) { alert(`Error deleting: ${error.message}`); } } };
+        async function loadUsersForAdmin() { const usersTableBody = document.getElementById('usersTableBody'); usersTableBody.innerHTML = `<tr><td colspan="4" class="text-center">Loading users...</td></tr>`; try { const usersSnapshot = await getDocs(collection(db, "users")); if (usersSnapshot.empty) { usersTableBody.innerHTML = `<tr><td colspan="4" class="text-center">No users found.</td></tr>`; return; } let rowsHtml = ''; const currentAdminId = auth.currentUser.uid; usersSnapshot.forEach(userDoc => { const userData = userDoc.data(); const userId = userDoc.id; const statusBadge = userData.isAdmin ? `<span class="badge bg-success">Admin</span>` : `<span class="badge bg-secondary">User</span>`; let actionsHtml = ''; if (userId === currentAdminId) { actionsHtml = `<span>(Current User)</span>`; } else { actionsHtml = `<button class="btn btn-sm btn-outline-warning me-1" onclick="toggleAdminStatus('${userId}', ${userData.isAdmin || false})">${userData.isAdmin ? 'Remove Admin' : 'Make Admin'}</button><button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${userId}')">Delete</button>`; } rowsHtml += `<tr><td>${userData.ign || 'N/A'}</td><td>${userData.email}</td><td>${statusBadge}</td><td class="text-end">${actionsHtml}</td></tr>`; }); usersTableBody.innerHTML = rowsHtml; } catch (error) { console.error("Error loading users:", error); } }
+        window.toggleAdminStatus = async (userId, isAdmin) => { if (confirm(isAdmin ? 'Remove admin privileges?' : 'Make this user an admin?')) { try { await updateDoc(doc(db, "users", userId), { isAdmin: !isAdmin }); alert('User status updated!'); loadUsersForAdmin(); } catch (error) { alert(`Error: ${error.message}`); } } };
+        window.deleteUser = async (userId) => { if (confirm('Delete this user profile? This action is irreversible.')) { try { await deleteDoc(doc(db, "users", userId)); alert('User profile deleted.'); loadUsersForAdmin(); } catch (error) { alert(`Error: ${error.message}`); } } };
+        window.manageCodes = async (tournamentId, tournamentName) => { document.getElementById('codesModalTitle').innerText = `Codes for: ${tournamentName}`; document.getElementById('generateCodesBtn').onclick = () => generateCodes(tournamentId); await loadTournamentCodes(tournamentId); codesModal.show(); };
+        async function loadTournamentCodes(tournamentId) { const codesList = document.getElementById('codesList'); codesList.innerHTML = '<div class="list-group-item">Loading codes...</div>'; const codesRef = collection(db, "tournaments", tournamentId, "redeemCodes"); try { const snapshot = await getDocs(codesRef); if (snapshot.empty) { codesList.innerHTML = '<div class="list-group-item text-muted">No codes generated yet.</div>'; return; } let html = ''; snapshot.forEach(doc => { const code = doc.data(); const isUsedClass = code.isUsed ? 'list-group-item-secondary' : ''; const usedByInfo = code.isUsed ? `<small class="text-muted d-block">Used</small>` : ''; html += `<div class="list-group-item ${isUsedClass}"><div class="d-flex w-100 justify-content-between"><h6 class="mb-1 font-monospace">${code.code}</h6><span class="badge bg-${code.isUsed ? 'danger' : 'success'}">${code.isUsed ? 'Used' : 'Available'}</span></div> ${usedByInfo} </div>`; }); codesList.innerHTML = html; } catch (error) { console.error("Error loading codes: ", error); codesList.innerHTML = '<div class="list-group-item text-danger">Failed to load codes.</div>'; } }
+        function generateRandomCode(length = 8) { const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; let result = ''; for (let i = 0; i < length; i++) { result += chars.charAt(Math.floor(Math.random() * chars.length)); } return result; }
+        async function generateCodes(tournamentId) { const numToGenInput = document.getElementById('numCodesToGen'); const numToGen = parseInt(numToGenInput.value, 10); if (isNaN(numToGen) || numToGen <= 0 || numToGen > 100) { alert("Please enter a valid number between 1 and 100."); return; } const codesRef = collection(db, "tournaments", tournamentId, "redeemCodes"); const batch = writeBatch(db); for (let i = 0; i < numToGen; i++) { const newCode = generateRandomCode(); const newCodeRef = doc(codesRef, newCode); batch.set(newCodeRef, { code: newCode, isUsed: false, usedBy: null, usedAt: null, createdAt: new Date() }); } try { await batch.commit(); alert(`${numToGen} codes generated successfully!`); numToGenInput.value = ''; await loadTournamentCodes(tournamentId); } catch (error) { console.error("Error generating codes:", error); alert("Failed to generate codes. Please try again."); } }
+    </script>
+</body>
+</html>
